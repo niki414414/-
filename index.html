@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>周末去哪野？四川徒步盲盒</title>
+    <style>
+        /* --- 样式区：打造精致的户外卡片风格 --- */
+        body {
+            margin: 0;
+            padding: 20px;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            /* 背景：清新的山林渐变色 */
+            background: linear-gradient(135deg, #e0c3fc 0%, #8ec5fc 100%);
+            font-family: -apple-system, "PingFang SC", sans-serif;
+            box-sizing: border-box;
+            overflow: hidden;
+        }
+
+        h1 {
+            color: #fff;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.2);
+            margin-bottom: 20px;
+            font-size: 24px;
+            letter-spacing: 1px;
+        }
+
+        /* 核心卡片容器 */
+        .card {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 24px;
+            padding: 30px 20px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.15);
+            text-align: center;
+            width: 85%;
+            max-width: 400px;
+            transition: transform 0.1s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* 装饰：卡片顶部的彩色条 */
+        .card::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 8px;
+            background: linear-gradient(90deg, #ff9a9e 0%, #fecfef 99%, #fecfef 100%);
+        }
+
+        /* 1. 山的名字 (大字) */
+        #mountainName {
+            font-size: 32px;
+            font-weight: 800;
+            color: #333;
+            margin: 20px 0 10px 0;
+            min-height: 45px;
+            line-height: 1.2;
+        }
+
+        /* 2. 基础信息 (距离/爬升) */
+        #mountainInfo {
+            font-size: 16px;
+            color: #666;
+            margin-bottom: 20px;
+            font-family: monospace; /* 等宽字体，数字更好看 */
+            background: #f5f5f7;
+            display: inline-block;
+            padding: 5px 15px;
+            border-radius: 20px;
+        }
+
+        /* 3. 标签区域 */
+        #tagsBox {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 8px;
+            min-height: 60px; /* 占位，防止跳动 */
+            margin-bottom: 20px;
+        }
+
+        .tag {
+            font-size: 12px;
+            padding: 4px 10px;
+            border-radius: 6px;
+            background-color: #e1f5fe;
+            color: #0288d1;
+            border: 1px solid #b3e5fc;
+        }
+
+        /* 抽取按钮 */
+        #drawBtn {
+            background: linear-gradient(45deg, #4facfe 0%, #00f2fe 100%);
+            border: none;
+            width: 100%;
+            padding: 16px;
+            color: white;
+            font-size: 20px;
+            font-weight: bold;
+            border-radius: 16px;
+            cursor: pointer;
+            box-shadow: 0 10px 20px rgba(79, 172, 254, 0.4);
+            transition: all 0.2s;
+        }
+
+        #drawBtn:active {
+            transform: scale(0.96);
+            box-shadow: 0 5px 10px rgba(79, 172, 254, 0.4);
+        }
+        
+        #drawBtn:disabled {
+            background: #ccc;
+            box-shadow: none;
+            cursor: not-allowed;
+        }
+
+        /* 提示小字 */
+        .footer-tip {
+            margin-top: 20px;
+            color: rgba(255,255,255,0.8);
+            font-size: 12px;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>⛰️ 本周去哪儿野？</h1>
+
+    <div class="card">
+        <div id="mountainName">点击按钮</div>
+        <div id="mountainInfo">等待命运的召唤...</div>
+        
+        <div id="tagsBox">
+            <span class="tag" style="background:#eee;color:#999;border-color:#ddd">随机</span>
+            <span class="tag" style="background:#eee;color:#999;border-color:#ddd">徒步</span>
+            <span class="tag" style="background:#eee;color:#999;border-color:#ddd">探险</span>
+        </div>
+
+        <button id="drawBtn" onclick="startLottery()">🎲 抽取行动代号</button>
+    </div>
+
+    <div class="footer-tip">共收录 240+ 条四川热门路线</div>
+
+    <script>
+        // =======================================================
+        // 🟢 完整数据区：整合了所有 17 张图片的数据
+        // =======================================================
+        const mountains = [
+            // --- 眉山/宜宾/广安/达州/巴中/资阳 ---
+            { name: "彭祖山", info: "3.8km+ | 爬升220m", tags: "轻松, 养生, 采茶" },
+            { name: "老峨山", info: "5.2km | 爬升350m", tags: "金顶, 澄怀湖" },
+            { name: "中岩寺", info: "6.4km | 爬升260m+", tags: "古寺, 摩崖石刻" },
+            { name: "瓦屋山", info: "24.1km+ | 爬升1890m+", tags: "亚洲最大桌山, 瀑布" },
+            { name: "石城山", info: "8.1km | 爬升约290m", tags: "森林吸氧, 观音阁" },
+            { name: "七星山", info: "9.7km | 爬升460m", tags: "黑塔, 俯瞰宜宾" },
+            { name: "仙峰山", info: "14.7km | 爬升790m", tags: "喀斯特地貌, 也是一线天" },
+            { name: "樊王山", info: "17.3km | 爬升1070m+", tags: "婚纱瀑布, 古栈道" },
+            { name: "三山连穿", info: "19.7km+ | 爬升890m+", tags: "催科山-龙头山-观斗山" },
+            { name: "霍比特环线", info: "8.7km+ | 爬升450m", tags: "万年观音洞, 原始森林" },
+            { name: "广安前锋区", info: "12.1km | 爬升660m+", tags: "溶洞, 青色牛奶湖" },
+            { name: "华蓥山刀片岩", info: "12.6km | 爬升860m", tags: "手脚并爬, 矿坑" },
+            { name: "犀牛山环线", info: "7.1km+ | 爬升380m", tags: "亲子友好, 犀牛寨" },
+            { name: "真佛山", info: "8km+ | 爬升320m+", tags: "寺庙, 松林" },
+            { name: "巴山大峡谷", info: "9.9km | 爬升580m+", tags: "桃溪谷, 悬崖栈道" },
+            { name: "凤凰山-莲花湖", info: "10.7km | 爬升550m", tags: "风景极好" },
+            { name: "光雾山", info: "赏秋胜地", tags: "红叶, 十八月潭, 米仓山" },
+            { name: "凤岭公园", info: "3.6km | 爬升约100m", tags: "公园线路" },
+            // --- 汶川 ---
+            { name: "老鸦山", info: "5km | 爬升500m+", tags: "亲子, 彩林秘境" },
+            { name: "邓生沟环线", info: "5.5km | 爬升180m+", tags: "溯溪, 高山草甸" },
+            { name: "啊嘟雕", info: "约7.2km | 爬升1210m+", tags: "云海, 遥看幺妹峰" },
+            { name: "甘海子", info: "约7.4km | 爬升约500m", tags: "雪山, 草甸, 秋季彩林" },
+            { name: "海尔凼", info: "9.1km | 爬升500m", tags: "徒步雪山" },
+            { name: "云中岭", info: "9.1km+ | 爬升800m+", tags: "秋千打卡, 高山草甸" },
+            { name: "西羌大峡谷", info: "9.6km | 爬升440m+", tags: "挂壁小道, 恐高慎选" },
+            { name: "熊猫坪环线", info: "9.6km | 爬升770m", tags: "转经楼沟, 冷杉木" },
+            { name: "云中牧场B线", info: "9.7km+ | 爬升820m", tags: "云海彩林, 进阶版" },
+            { name: "阿尔沟", info: "10.4km+ | 爬升1070m", tags: "花海, 溪流, Z字上山" },
+            { name: "拉拉虎", info: "10.7km | 爬升1290m", tags: "高山牧场, 俯瞰峡谷" },
+            { name: "麻地垭口望乡台", info: "12.6km | 爬升1250m", tags: "杜鹃花海, 泥巴路多" },
+            { name: "天鹅抱蛋爱心环线", info: "14.6km+ | 爬升1410m", tags: "云海, 雪山, 阿尔沟" },
+            { name: "石召垭口", info: "15.1km | 爬升1870m", tags: "看幺妹峰, 碎石路段" },
+            { name: "嘛咪堆堆登顶", info: "17.4km+ | 爬升2400m+", tags: "危险系数高, 悬崖峭壁" },
+            { name: "什格达", info: "18.8km+ | 爬升1530m", tags: "360度雪山环绕" },
+            { name: "火烧杠+松坡山", info: "18.8km | 爬升2500m+", tags: "山脊线徒步, 绝美云海" },
+            { name: "大板召4600顶", info: "20.3km | 爬升2760m+", tags: "大断崖, 佛光" },
+            { name: "磨刀石三峰", info: "20.9km | 爬升2610m+", tags: "难度较大, 手脚并用" },
+            { name: "幸福山4450", info: "22.2km | 爬升2700m+", tags: "一日往返需夜爬" },
+            { name: "幸福山刀锋登顶", info: "25.5km | 爬升2790m", tags: "绝望坡, 户外需谨慎" },
+            { name: "盘龙山", info: "26.2km | 爬升3040m+", tags: "单日难度大, 露营" },
+            { name: "刀龙连登", info: "33.6km | 爬升4100m", tags: "8星难度, 自虐玩家" },
+            // --- 理县/小金/茂县 ---
+            { name: "理小路尽头峰", info: "9.1km+ | 爬升1410m+", tags: "碎石坡, 远眺群山" },
+            { name: "大乘山", info: "9.1km | 爬升2510m", tags: "难度极大, 碎石坡" },
+            { name: "久雾顶顶", info: "9.5km | 爬升约2150m", tags: "碎石坡难度大" },
+            { name: "依则邦纳", info: "9.7km+ | 爬升1000m+", tags: "高山草甸, 猛古都牧场" },
+            { name: "九子屯上笔架山", info: "9.8km | 爬升1160m", tags: "云上羌寨, 碉楼遗址" },
+            { name: "二古溪", info: "约9.9km | 爬升690m+", tags: "休闲徒步, 露营观星" },
+            { name: "魔戒峰之依娜峰", info: "10.7km | 爬升1520m", tags: "攀爬大岩壁, 需谨慎" },
+            { name: "布勒牧场", info: "11.3km | 爬升约1300m", tags: "直面雪山" },
+            { name: "族那峰", info: "11.8km | 爬升1920m", tags: "碎石流沙坡, 海拔5150" },
+            { name: "米亚罗纳窝牧场", info: "11.9km+ | 爬升1300m", tags: "高山草甸" },
+            { name: "错青美洛", info: "13.9km | 爬升845m", tags: "最后一段爬升难" },
+            { name: "小丘地梁子", info: "15.2km | 爬升1710m+", tags: "观景台观群山" },
+            { name: "猛古村-二古溪", info: "15.7km | 爬升1600m", tags: "草甸, 森林" },
+            { name: "洛尔旦-斯嘉依", info: "16.2km+ | 爬升1360m+", tags: "海子配雪山" },
+            { name: "小马场-大马场", info: "16.9km+ | 爬升1580m", tags: "草甸" },
+            { name: "大水沟海子", info: "17.3km | 爬升1820m", tags: "红砂梁子" },
+            { name: "猛古雪山", info: "17.7km+ | 爬升1880m", tags: "登顶碎石坡" },
+            { name: "达崩崩古梁子", info: "18.2km+ | 爬升2000m+", tags: "远眺群山" },
+            { name: "纳山", info: "19.6km | 爬升1730m", tags: "网红秋千, 经幡" },
+            { name: "霸王山虞美措", info: "20.5km | 爬升1810m+", tags: "小冈仁波齐" },
+            { name: "玉(依)匹沟", info: "24.2km | 爬升1980m+", tags: "长海子, 川西标配" },
+            { name: "希尔基斯朵", info: "25.9km | 爬升1920m+", tags: "神山海子, 难度较大" },
+            { name: "渔海子+后海子", info: "27.2km | 爬升2140m", tags: "碎石+海子" },
+            { name: "九龙池", info: "29.7km | 爬升2380m+", tags: "红石滩, 过桥" },
+            { name: "老君沟", info: "31km | 爬升2450m", tags: "大海子+新海子" },
+            { name: "雪龙岭登顶", info: "35.3km+ | 爬升3370m", tags: "羌山之王, 难度较大" },
+            { name: "雅斯念科", info: "6.6km+ | 爬升620m+", tags: "高山草甸, 雪山" },
+            { name: "浮云牧场-白空寺", info: "7.1km | 爬升830m+", tags: "远眺群山, 白空寺" },
+            { name: "十瀑海子", info: "7.9km+ | 爬升约1010m", tags: "远眺魔戒峰, 多个瀑布" },
+            { name: "胆扎木沟左峰", info: "8.1km | 爬升1620m+", tags: "山脊草甸, 森林" },
+            { name: "甲尔猛措", info: "8.2km | 爬升480m", tags: "红石滩, 瀑布" },
+            { name: "结斯沟穿山洞", info: "8.9km | 爬升1110m", tags: "徒步雪山" },
+            { name: "大二普", info: "15km+ | 爬升1350m", tags: "三海子连穿" },
+            { name: "五人同", info: "15km+ | 爬升1640m", tags: "贴脸看幺妹峰" },
+            { name: "迪斯慕斯科", info: "16.5km+ | 爬升1500m", tags: "直面四姑娘山" },
+            { name: "恩穆峰", info: "20.6km+ | 爬升1590m", tags: "绝美云海" },
+            { name: "九架海+冰川海", info: "约22km+ | 爬升约1600m", tags: "蓝魔之泪, 强向导" },
+            { name: "长穿毕精华线", info: "44.8km | 爬升3430m+", tags: "国内经典, 风景绝佳" },
+            { name: "四姑娘山景区", info: "双桥/长坪/海子沟", tags: "入门级雪山, 5A景区" },
+            { name: "阿尼玛东", info: "18.5km | 爬升约1870m", tags: "黄龙五彩池" },
+            { name: "七藏沟", info: "51.8km | 爬升约2470m", tags: "红星海, 翡翠海" },
+            { name: "别立牧场环线", info: "10.8km | 爬升950m+", tags: "6-8月花海, 牦牛" },
+            { name: "九鼎山", info: "15.7km | 爬升1030m+", tags: "夫妻树, 鸡爪棚" },
+            { name: "狮子王峰登顶", info: "27km+ | 爬升约2420m", tags: "九鼎之巅, 难度大" },
+            { name: "北坡太子城", info: "29.3km | 爬升2240m", tags: "佩戴头盔, 落石" },
+            { name: "奥太娜", info: "8.2km | 爬升约1030m", tags: "入门级雪山" },
+            { name: "嘉尔神山", info: "18.8km+ | 爬升1150m", tags: "墨渊天池, 仙女牧场" },
+            // --- 泸定/康定/甘孜其他 ---
+            { name: "红岩顶", info: "4.9km | 爬升1040m", tags: "日出云海, 360观雪山" },
+            { name: "郎卡之心", info: "5.7km | 爬升775m", tags: "远眺野马海子" },
+            { name: "牛背山", info: "6.9km+ | 爬升1010m", tags: "六绝: 日出云海佛光等" },
+            { name: "野马海子", info: "10.7km | 爬升800m", tags: "雪山倒影" },
+            { name: "华尖山", info: "12.6km+ | 爬升1070m+", tags: "远眺贡嘎" },
+            { name: "龙华山登顶", info: "21.3km+ | 爬升2290m+", tags: "观景贡嘎" },
+            { name: "中山峰冰塔林", info: "22.6km | 爬升2870m", tags: "冰塔林奇观" },
+            { name: "娘娘山", info: "28.5km+ | 爬升约1550m", tags: "360度观景贡嘎" },
+            { name: "四人同折返线", info: "28.7km | 爬升1170m", tags: "老虎咀, 星空" },
+            { name: "二层山", info: "28.7km | 爬升2690m", tags: "难度较大, 俯瞰海螺沟" },
+            { name: "加米峰", info: "5.9km+ | 爬升610m", tags: "日出线/卫峰线" },
+            { name: "折多山蓝冰海子", info: "约12.4km | 爬升760m", tags: "巨石打卡" },
+            { name: "挖郎大海子", info: "13.7km+ | 爬升1660m", tags: "小众少人" },
+            { name: "田海子冰川", info: "14km | 爬升750m+", tags: "碎石坡, 冰川" },
+            { name: "三恩措小环线", info: "15km+ | 爬升1350m+", tags: "直面贡嘎群峰" },
+            { name: "雅姆雪山", info: "16.2km | 爬升1450m", tags: "需佩戴冰爪" },
+            { name: "白海子+冰海子", info: "16.8km | 爬升1720m+", tags: "看冰川, 冰瀑" },
+            { name: "白海子+蛇海子", info: "19.3km+ | 爬升1660m", tags: "连穿, 难度大" },
+            { name: "里索海", info: "20.7km | 爬升1180m", tags: "超绝雪山+云海" },
+            { name: "勒多曼因", info: "约38.2km | 爬升1150m", tags: "带皮划艇" },
+            { name: "雅拉温泉线", info: "44.7km | 爬升1750m+", tags: "翻越雅拉, 姊妹湖" },
+            { name: "子龙秘境", info: "46.7km+ | 爬升2410m", tags: "野牛沟, 长海子" },
+            { name: "贡嘎大环线", info: "约80.7km | 爬升约2600m", tags: "难度大, 特色景点多" },
+            { name: "江官山登顶", info: "17km+ | 爬升2660m+", tags: "远眺贡嘎, 金银山" },
+            { name: "格聂牧场+V线", info: "60.3km+ | 爬升2500m+", tags: "格聂神山, 之眼" },
+            { name: "亚丁大环线", info: "70.2km | 爬升4010m+", tags: "围绕亚丁三神山" },
+            { name: "党岭三湖反穿", info: "30.9km | 爬升1450m", tags: "秋季最佳, 葫芦海" },
+            // --- 邛崃/大邑 ---
+            { name: "川西竹海", info: "5.1km | 爬升210m", tags: "亲子, 竹林, 玻璃栈道" },
+            { name: "白鹤山", info: "6km+ | 爬升210m", tags: "古林步道, 摩崖石刻" },
+            { name: "南宝山溶洞环线", info: "8.2km+ | 爬升290m", tags: "溶洞探险, 迷雾森林" },
+            { name: "皮缝峡谷+溶洞", info: "9.1km+ | 爬升440m", tags: "刀切缝隙, 未开发溶洞" },
+            { name: "纸坊沟茶马古道", info: "12.2km+ | 爬升340m+", tags: "穿越竹林, 桃源桥" },
+            { name: "天台山", info: "13.1km | 爬升430m+", tags: "5A景区, 溯溪玩水" },
+            { name: "仙台山道观", info: "6.2km+ | 爬升840m", tags: "登山步梯, 仙台道观" },
+            { name: "雾中山", info: "6.3km | 爬升720m", tags: "开化寺, 光明顶" },
+            { name: "白岩寺小环线", info: "6.6km | 爬升约540m", tags: "九子银杏, 罗汉洞" },
+            { name: "西岭雪山(大飞水)", info: "7.3km | 爬升380m", tags: "夏季溯溪, 避暑" },
+            { name: "云中屋环线(背背山)", info: "7.3km+ | 爬升570m", tags: "亲子露营, 看日出云海" },
+            { name: "药师岩", info: "9.4km | 爬升480m", tags: "千年摩崖石刻, 溯溪" },
+            { name: "鹤鸣山", info: "9.5km | 爬升690m", tags: "道教发源地, 崖上天谷洞" },
+            { name: "高筒沟穿小龙溪", info: "10.6km | 爬升960m+", tags: "折耳根, 竹笋, 注意蚂蝗" },
+            { name: "白石河谷", info: "11.3km | 爬升630m", tags: "原始森林吸氧, 瀑布群" },
+            { name: "千佛山(大邑)", info: "13.5km+ | 爬升890m+", tags: "绝壁悬空道观, 溶洞" },
+            { name: "龙窝子", info: "15.1km | 爬升1050m", tags: "夏季溯溪, 8km往返" },
+            { name: "西岭雪山(后山步道)", info: "16.7km | 爬升970m", tags: "门票免费, 香杉林" },
+            // --- 金堂/彭州/崇州/都江堰 ---
+            { name: "龚家山", info: "7.3km | 爬升210m", tags: "观景平台, 俯瞰沱江" },
+            { name: "二道坪", info: "7.7km | 爬升370m+", tags: "千年古寺, 俯瞰城市" },
+            { name: "云顶山", info: "9.2km | 爬升550m", tags: "慈云寺银杏, 野趣" },
+            { name: "老牛坡", info: "9.3km+ | 爬升440m", tags: "芦苇遍布, 山脊线" },
+            { name: "阳平玄观", info: "4.7km | 爬升180m+", tags: "新手友好, 溪流瀑布" },
+            { name: "中坝森林", info: "6.9km | 爬升290m", tags: "暮光之城同款, 拍照出片" },
+            { name: "大明寺", info: "7.3km | 爬升500m", tags: "竹林, 石板阶梯" },
+            { name: "石牛角", info: "7.7km | 爬升400m+", tags: "溶洞探洞, 蝙蝠" },
+            { name: "丹景后山三昧禅林", info: "9.5km | 爬升680m", tags: "3月梅花, 4月杜鹃" },
+            { name: "法藏寺八步坎", info: "9.6km | 爬升380m+", tags: "穿越竹林, 打野" },
+            { name: "葛仙山小环线", info: "9.6km+ | 爬升650m", tags: "葛仙观, 溯溪玩水" },
+            { name: "白鹿顶", info: "10km+ | 爬升850m", tags: "日出云海, 露营野炊" },
+            { name: "马鬃岭", info: "10.8km | 爬升1660m", tags: "彩林, 瀑布" },
+            { name: "鹿儿山", info: "11km+ | 爬升740m+", tags: "山林小路, 野生植物" },
+            { name: "天台山(彭州)", info: "11km+ | 爬升1220m", tags: "冬季看雾凇雪景" },
+            { name: "狮子山大环线", info: "11.9km | 爬升950m+", tags: "鹰嘴岩, 宝灵院" },
+            { name: "小鱼洞穿虹口", info: "12km+ | 爬升770m", tags: "原始森林秘境" },
+            { name: "仙女峰(爱心线)", info: "15.7km+ | 爬升1080m", tags: "松针林, 注意熊出没" },
+            { name: "铁瓦殿", info: "16km | 爬升2160m+", tags: "赵九铁三峰连穿, 毕业线路" },
+            { name: "回龙沟+太阳湾", info: "16.8km+ | 爬升1170m", tags: "一日双奖牌, 景区路线" },
+            { name: "九峰山火焰峰", info: "17.6km | 爬升2250m", tags: "危险系数高, 裸露岩石" },
+            { name: "青龙峰", info: "18.5km | 爬升2870m", tags: "攀岩需谨慎, 旁边有白虎峰" },
+            { name: "朱雀峰", info: "20.4km | 爬升2470m", tags: "山脊线悬崖, 危险" },
+            { name: "三口锅大二三连登", info: "22.4km | 爬升3030m+", tags: "山体破碎, 需戴头盔" },
+            { name: "无根山", info: "6.9km+ | 爬升200m", tags: "红军桥, 读书台道观" },
+            { name: "凤栖山康道", info: "7.1km | 爬升370m+", tags: "光严禅院, 回龙院" },
+            { name: "琉璃坝环线", info: "8.6km | 爬升530m", tags: "水杉林, 原始森林秘境" },
+            { name: "都统岩", info: "9.8km | 爬升880m", tags: "泥巴公路, 探险石头路" },
+            { name: "棕溪沟瀑布", info: "10km+ | 爬升680m+", tags: "看瀑布玩水, 穿越竹林" },
+            { name: "金凤山", info: "10.3km | 爬升820m", tags: "银杏彩林, 元通古镇" },
+            { name: "都江堰龙池", info: "4.2km+ | 爬升460m", tags: "龙池公园, 亲子" },
+            { name: "斗底山环线", info: "6.8km | 爬升440m", tags: "8字形路线, 攀绳体验" },
+            { name: "赵公山(东上西下)", info: "约7km | 爬升1340m+", tags: "财神山, 泥路滑" },
+            { name: "蒲虹路环线", info: "8.4km | 爬升490m", tags: "秋季彩林, 藤原豆腐店" },
+            { name: "云华山环线", info: "8.5km | 爬升700m", tags: "俯瞰紫坪铺, 日出" },
+            { name: "铜马沟", info: "8.7km | 爬升610m", tags: "彩林路段, 银杏红枫" },
+            { name: "上元古道", info: "8.8km | 爬升640m", tags: "516梯古道石梯" },
+            { name: "灵岩寺", info: "9km | 爬升480m+", tags: "俯瞰都江堰, 银杏" },
+            { name: "松茂古道", info: "9.8km | 爬升790m+", tags: "茶马古道, 碎石溯溪" },
+            { name: "青城山(前山)", info: "12km | 爬升610m", tags: "道教文化, 幽静" },
+            { name: "青城山(后山)", info: "17.3km | 爬升1040m", tags: "自然山水, 亲水玩水" },
+            // --- 双流/龙泉驿/锦江 ---
+            { name: "九道拐环线", info: "5.4km | 爬升120m", tags: "新手亲子友好" },
+            { name: "三星观景台", info: "6.7km+ | 爬升300m+", tags: "丁家山, 看彩林" },
+            { name: "鹅项岭+桃源归谷", info: "8.3km | 爬升360m", tags: "赏花, 露营, 钓鱼" },
+            { name: "天府绿道100km", info: "97km+ | 爬升100m+", tags: "绕城绿道, 骑行/徒步" },
+            { name: "紫霞山大环线", info: "5.2km | 爬升320m+", tags: "步道路线成熟" },
+            { name: "百工堰环湖", info: "6.1km | 爬升120m", tags: "果园石板小道" },
+            { name: "龙泉山石经寺", info: "13.4km | 爬升690m+", tags: "桃花, 钟家山" },
+            { name: "金龙长城洛带", info: "15.3km | 爬升520m", tags: "洛带古镇, 亲子" },
+            { name: "成都五角星", info: "48.9km | 爬升2000m", tags: "纯画图路线, 城市徒步" },
+            // --- 雅安 ---
+            { name: "王岗坪", info: "5.8km | 爬升110m+", tags: "观贡嘎, 怪树林" },
+            { name: "蒙顶山", info: "8.5km | 爬升380m", tags: "天下第一壶, 皇茶苑" },
+            { name: "喇叭河东线", info: "9km+ | 爬升330m", tags: "观猴, 沿河散步" },
+            { name: "神木垒", info: "9.3km | 爬升410m", tags: "雪山溪流, 森林草甸" },
+            { name: "碧峰峡环线", info: "9.8km | 爬升600m", tags: "熊猫基地, 左右峡谷" },
+            { name: "古路村", info: "9.8km | 爬升900m+", tags: "悬崖上的村落, 骡马道" },
+            { name: "龙苍沟麒麟", info: "11.2km | 爬升550m+", tags: "叠翠溪, 森林秘境" },
+            { name: "泥巴山垭口", info: "14.1km | 爬升920m+", tags: "大相岭茶马古道" },
+            { name: "宝康线长海子", info: "16.6km | 爬升1020m+", tags: "高山草甸花海, 露营" },
+            // --- 绵阳/德阳/遂宁/内江/南充 ---
+            { name: "金/银光洞", info: "4.9km | 爬升130m+", tags: "溶洞, 森林穿越" },
+            { name: "白马王朗", info: "8.4km | 爬升120m", tags: "黑神话悟空取景地" },
+            { name: "云锣山环线", info: "10.6km | 爬升770m", tags: "高山草甸" },
+            { name: "腰悬崖文家槽", info: "12km | 爬升590m", tags: "悬崖峭壁, 刺激" },
+            { name: "玄帝岩环线", info: "12.5km | 爬升900m", tags: "玄帝岩" },
+            { name: "马家倒沟", info: "约13km | 爬升1000m+", tags: "河谷溪流, 悬崖栈道" },
+            { name: "千佛山(绵阳)", info: "13.1km+ | 爬升1160m", tags: "三千梯, 日出云海" },
+            { name: "药丛山登顶", info: "15km | 爬升1020m+", tags: "溪流瀑布, 森林吸氧" },
+            { name: "沙棘沟", info: "15.2km | 爬升960m+", tags: "瀑布群, 冬季冰瀑" },
+            { name: "九皇山领奖牌", info: "16km | 爬升1500m", tags: "猿王洞, 绝壁栈道" },
+            { name: "大屋基藏王寨", info: "20.4km | 爬升1380m", tags: "辛夷花, 归心谷" },
+            { name: "观雾山环线", info: "24km | 爬升1110m+", tags: "观雾山" },
+            { name: "松潘虎牙穿越", info: "28.1km | 爬升1170m", tags: "花海子, 绿海子" },
+            { name: "猫儿岩", info: "3.1km | 爬升220m", tags: "溯溪玩水" },
+            { name: "仙居山", info: "7.5km+ | 爬升530m+", tags: "李冰治水遗迹" },
+            { name: "天鹅林场", info: "10km | 爬升800m", tags: "冷杉林, 迷雾森林" },
+            { name: "神瀑沟大环线", info: "10.4km | 爬升830m", tags: "瀑布, 森林吸氧" },
+            { name: "冰川湖环线", info: "11.2km | 爬升280m", tags: "溯溪玩水, 苔藓" },
+            { name: "白云山", info: "12.1km | 爬升960m", tags: "飞瀑岩, 山顶草甸" },
+            { name: "跑马岭大环线", info: "14.9km+ | 爬升830m", tags: "夏季溯溪, 九龙山" },
+            { name: "九鼎山狮子王", info: "27km+ | 爬升2420m", tags: "德阳之巅, 重装大线" },
+            { name: "文笔山", info: "11.8km+ | 爬升430m", tags: "遂宁鹤鸣山" },
+            { name: "五堡墩", info: "8.9km | 爬升420m", tags: "五个大石墩" },
+            { name: "猫儿寨五十三梯", info: "14.9km | 爬升570m", tags: "资中小华山" },
+            { name: "骑龙坳徒步", info: "17.7km | 爬升720m", tags: "看云海, 星空, 日出" },
+            { name: "凌云山环线", info: "6km+ | 爬升180m", tags: "大佛, 卧佛" },
+            { name: "金城山森林公园", info: "6.5km | 爬升240m", tags: "峭壁栈道" },
+            { name: "阆中古城Citywalk", info: "10.5km | 爬升50m", tags: "汉桓侯祠, 贡院" },
+            { name: "西山大环线", info: "11.7km+ | 爬升230m", tags: "栖乐洞天, 开汉楼" },
+            // --- 乐山 ---
+            { name: "峨边背峰山", info: "5.1km | 爬升680m", tags: "5123阶石梯, 领奖牌" },
+            { name: "大沟穿万佛顶", info: "8.2km | 爬升2280m+", tags: "双水井, 老板厂" },
+            { name: "桫椤谷往返", info: "9.1km | 爬升400m+", tags: "侏罗纪植被, 亚马逊风" },
+            { name: "硝斗岩龙岩", info: "10.1km | 爬升920m", tags: "溶洞瀑布, 双彩虹" },
+            { name: "大瓦山", info: "14.1km | 爬升1440m+", tags: "世界第二桌状山" },
+            { name: "金口河大峡谷", info: "15.4km | 爬升1190m", tags: "铁道兵博物馆" },
+            { name: "挖黑罗豁", info: "16.9km | 爬升1600m+", tags: "乐山最高峰, 高山草甸" },
+            { name: "丁木沟大环", info: "21.9km+ | 爬升1380m", tags: "悬崖挂壁小道, 水晶石" },
+            { name: "峨眉山(多线)", info: "27.2km | 爬升3340m", tags: "金顶, 报国寺" },
+            // --- 广元/凉山/自贡/攀枝花/泸州 ---
+            { name: "古蜀道", info: "69km | 爬升2780m", tags: "剑门关, 翠云廊, 拦马墙" },
+            { name: "俄尔则俄", info: "15.3km | 爬升750m", tags: "墨海, 连三海" },
+            { name: "螺髻山", info: "16.2km+ | 爬升1630m+", tags: "黑龙潭, 杜鹃花" },
+            { name: "花龙沟", info: "8.5km | 爬升240m", tags: "穿越竹林, 亲子" },
+            { name: "牛峰山", info: "10.1km | 爬升350m", tags: "茶园, 水星门" },
+            { name: "橄榄山步道", info: "2.7km | 爬升100m", tags: "远眺金沙江" },
+            { name: "东华山", info: "4.9km | 爬升300m+", tags: "城市夜景, 电梯往返" },
+            { name: "大黑山小石林", info: "7.3km | 爬升450m", tags: "老鹰岩, 森林公园" },
+            { name: "玉佛寺-保安营", info: "15.5km | 爬升1790m", tags: "俯瞰机场, 山脊徒步" },
+            { name: "乐道古镇", info: "8.6km | 爬升360m", tags: "抗战小学, 瀑布" },
+            { name: "画稿溪小环线", info: "18.5km | 爬升1170m", tags: "黑龙潭瀑布, 溯溪" },
+            { name: "纳溪山画山", info: "20.3km | 爬升900m", tags: "大红岩瀑布" }
+        ];
+
+        // =======================================================
+        // 🟢 逻辑控制区
+        // =======================================================
+        const nameEl = document.getElementById('mountainName');
+        const infoEl = document.getElementById('mountainInfo');
+        const tagsEl = document.getElementById('tagsBox');
+        const btnEl = document.getElementById('drawBtn');
+        
+        let timer = null;
+        let spinCount = 0;
+
+        // 1. 开始抽奖
+        function startLottery() {
+            if (timer) return; // 防止重复点击
+
+            btnEl.disabled = true;
+            btnEl.innerText = "正在寻找信号...";
+            spinCount = 0;
+
+            // 启动极速滚动 (每50毫秒切一次)
+            timer = setInterval(() => {
+                showRandomMountain();
+                spinCount++;
+
+                // 滚动约2.5秒后停止 (50次 * 50ms = 2500ms)
+                if (spinCount > 50) {
+                    stopLottery();
+                }
+            }, 50);
+        }
+
+        // 2. 停止抽奖
+        function stopLottery() {
+            clearInterval(timer);
+            timer = null;
+            
+            btnEl.disabled = false;
+            btnEl.innerText = "🎯 不满意？再抽一次";
+
+            // 最终选中的动画效果
+            const card = document.querySelector('.card');
+            card.style.transform = "scale(1.05)";
+            setTimeout(() => {
+                card.style.transform = "scale(1)";
+            }, 200);
+        }
+
+        // 3. 随机显示一条数据
+        function showRandomMountain() {
+            const randomIndex = Math.floor(Math.random() * mountains.length);
+            const item = mountains[randomIndex];
+
+            // 更新文字
+            nameEl.innerText = item.name;
+            infoEl.innerText = item.info;
+
+            // 更新标签 (把 "tags" 字符串拆分成一个个小标签)
+            const tagsArray = item.tags.split(/,|，/); // 支持中英文逗号
+            let tagsHtml = '';
+            tagsArray.forEach(tag => {
+                if(tag.trim()) {
+                    tagsHtml += `<span class="tag">${tag.trim()}</span>`;
+                }
+            });
+            tagsEl.innerHTML = tagsHtml;
+        }
+
+    </script>
+</body>
+</html>
